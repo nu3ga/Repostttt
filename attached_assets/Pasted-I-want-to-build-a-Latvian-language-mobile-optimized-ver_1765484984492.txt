@@ -1,0 +1,1383 @@
+I want to build a Latvian language, mobile-optimized version of "NeuroTrivia". Please create the following file structure and content exactly as shown below.
+File: package.json
+code
+JSON
+{
+  "name": "neuro-trivia-latvian",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@google/genai": "^1.33.0",
+    "canvas-confetti": "^1.9.3",
+    "lucide-react": "^0.344.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.6.4",
+    "@types/react": "^18.2.64",
+    "@types/react-dom": "^18.2.21",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.18",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.2.2",
+    "vite": "^5.1.4"
+  }
+}
+File: vite.config.ts
+code
+TypeScript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  define: {
+    'process.env.API_KEY': JSON.stringify(process.env.API_KEY)
+  }
+})
+File: index.html
+code
+Html
+<!DOCTYPE html>
+<html lang="lv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>NeuroTrivia: AI Pursuit (Latviešu)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Orbitron', 'sans-serif'],
+              tech: ['Rajdhani', 'sans-serif'],
+            },
+            colors: {
+              neon: {
+                blue: '#00f3ff',
+                purple: '#bc13fe',
+                pink: '#ff0055',
+                green: '#0aff0a',
+              },
+              deep: {
+                bg: '#050508',
+                card: 'rgba(20, 20, 30, 0.6)',
+              }
+            },
+            animation: {
+              'spin-slow': 'spin 8s linear infinite',
+              'spin-reverse': 'spinReverse 15s linear infinite',
+              'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'float': 'float 6s ease-in-out infinite',
+              'glow': 'glow 2s ease-in-out infinite alternate',
+              'grid-flow': 'gridFlow 20s linear infinite',
+              'zoom-in': 'zoomIn 0.5s cubic-bezier(0, 0, 0.2, 1) forwards',
+              'shockwave': 'shockwave 2s infinite',
+              'ken-burns': 'kenBurns 30s ease-in-out infinite alternate',
+            },
+            keyframes: {
+              spinReverse: {
+                '0%': { transform: 'rotate(360deg)' },
+                '100%': { transform: 'rotate(0deg)' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-20px)' },
+              },
+              glow: {
+                '0%': { boxShadow: '0 0 5px #00f3ff, 0 0 10px #00f3ff' },
+                '100%': { boxShadow: '0 0 20px #00f3ff, 0 0 30px #00f3ff' },
+              },
+              gridFlow: {
+                '0%': { backgroundPosition: '0 0' },
+                '100%': { backgroundPosition: '0 50px' },
+              },
+              zoomIn: {
+                '0%': { transform: 'scale(0.8)', opacity: '0' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              shockwave: {
+                '0%': { transform: 'scale(1)', opacity: '0.8' },
+                '100%': { transform: 'scale(2)', opacity: '0' },
+              },
+              kenBurns: {
+                '0%': { transform: 'scale(1.0) translate(0, 0)' },
+                '100%': { transform: 'scale(1.15) translate(-2%, -2%)' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        background-color: #050508;
+        color: white;
+        overflow-x: hidden;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .text-glow {
+        text-shadow: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+      }
+      .text-glow-purple {
+        text-shadow: 0 0 10px rgba(188, 19, 254, 0.5), 0 0 20px rgba(188, 19, 254, 0.3);
+      }
+      .card-3d {
+        transition: transform 0.3s ease;
+        transform-style: preserve-3d;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+File: src/main.tsx
+code
+Tsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+File: src/index.css
+code
+CSS
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+File: src/types.ts
+code
+TypeScript
+export enum ScreenState {
+  HOME = 'HOME',
+  LOBBY = 'LOBBY',
+  GAME = 'GAME',
+  RESULTS = 'RESULTS',
+  LEADERBOARD = 'LEADERBOARD',
+}
+
+export enum GameMode {
+  CLASSIC = 'CLASSIC',
+  SPEED = 'SPEED',
+  SURVIVAL = 'SURVIVAL',
+  THEMED = 'THEMED',
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  score: number;
+  avatar: string;
+  isHost?: boolean;
+}
+
+export enum QuestionType {
+  TEXT = 'TEXT',
+  IMAGE_CLUE = 'IMAGE_CLUE',
+  IMAGE_OPTIONS = 'IMAGE_OPTIONS',
+  MAP = 'MAP',
+}
+
+export interface Question {
+  id: string;
+  type: QuestionType;
+  text: string;
+  options: string[];
+  optionImages?: string[];
+  correctAnswerIndex: number;
+  visualHeaderUrl?: string; 
+  visualPrompt: string;
+  explanation?: string;
+  audioBuffer?: AudioBuffer | null;
+}
+
+export interface ThemeAssets {
+  lobbyBackground?: string;
+  hostAvatar?: string;
+  cardTexture?: string;
+}
+File: src/components/Visualizer.tsx
+code
+Tsx
+import React from 'react';
+
+interface VisualizerProps {
+  amplitude: number;
+  imageUrl?: string;
+  className?: string;
+  isActive?: boolean;
+}
+
+export const Visualizer: React.FC<VisualizerProps> = ({ amplitude, imageUrl, className, isActive = true }) => {
+  const avatarScale = 1 + (amplitude * 0.15);
+  const ringScale1 = 1 + (amplitude * 0.5);
+  const ringScale2 = 1 + (amplitude * 0.9);
+  const glowOpacity = Math.min(1, 0.2 + (amplitude * 1.5));
+  
+  return (
+    <div className={`relative flex items-center justify-center ${className}`}>
+      <div className="absolute inset-[-20%] rounded-full bg-gradient-to-tr from-neon-blue/20 to-neon-purple/20 blur-xl animate-spin-slow opacity-40 pointer-events-none"></div>
+
+      <div 
+        className="absolute inset-0 rounded-full border border-neon-blue/60 shadow-[0_0_15px_rgba(0,243,255,0.4)] transition-all duration-75 ease-out will-change-transform"
+        style={{ 
+            transform: `scale(${ringScale1})`, 
+            opacity: glowOpacity * 0.7,
+            borderWidth: `${1 + amplitude * 2}px`
+        }}
+      ></div>
+      
+      <div 
+        className="absolute inset-0 rounded-full border border-neon-purple/40 transition-all duration-100 ease-out delay-75 will-change-transform"
+        style={{ 
+            transform: `scale(${ringScale2})`, 
+            opacity: glowOpacity * 0.4 
+        }}
+      ></div>
+      
+      <div 
+        className="absolute inset-[-10%] rounded-full bg-[radial-gradient(circle,rgba(0,243,255,0.3)_0%,transparent_70%)] transition-opacity duration-75"
+        style={{ opacity: amplitude }}
+      ></div>
+
+      <div className="relative z-10 w-full h-full rounded-full overflow-hidden border border-white/10 bg-black shadow-2xl group">
+         <div 
+            className="absolute inset-0 z-20 bg-white/20 mix-blend-overlay transition-opacity duration-75"
+            style={{ opacity: amplitude > 0.4 ? amplitude : 0 }}
+         ></div>
+
+         {imageUrl ? (
+           <img 
+             src={imageUrl} 
+             alt="AI Host" 
+             className="w-full h-full object-cover transition-transform duration-100 will-change-transform" 
+             style={{ 
+                 transform: `scale(${avatarScale})`, 
+                 filter: isActive ? 'none' : 'grayscale(100%) brightness(0.7)' 
+             }}
+           />
+         ) : (
+           <div className="w-full h-full flex items-center justify-center bg-slate-900 text-white/20">
+             <div className="w-1/2 h-1/2 rounded-full border-2 border-dashed border-current animate-spin-slow"></div>
+           </div>
+         )}
+      </div>
+
+      <div className="absolute inset-[-4px] rounded-full border border-t-transparent border-neon-blue/30 animate-spin-reverse pointer-events-none z-20 opacity-50"></div>
+      
+      <div className="absolute bottom-0 right-0 z-30 translate-x-[10%] translate-y-[10%]">
+          <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-black ${isActive ? 'bg-green-500 shadow-[0_0_10px_#0aff0a]' : 'bg-red-500'}`}></div>
+      </div>
+    </div>
+  );
+};
+File: src/components/Layout.tsx
+code
+Tsx
+import React, { useEffect, useState } from 'react';
+import { Activity } from 'lucide-react';
+
+interface LayoutProps {
+  children: React.ReactNode;
+  hostAmplitude: number;
+  showHost?: boolean;
+  heroImage?: string;
+}
+
+export const Layout: React.FC<LayoutProps> = ({ children, hostAmplitude, showHost = true, heroImage }) => {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [heroImage]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 15;
+      const y = (e.clientY / window.innerHeight - 0.5) * 15;
+      setMousePos({ x, y });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  return (
+    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#050508] text-white font-sans selection:bg-neon-blue selection:text-black touch-manipulation">
+      
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div 
+           className="absolute top-0 left-0 w-full h-[85vh] z-0 transition-transform duration-1000 ease-out will-change-transform"
+           style={{ 
+             transform: `scale(1.1) translate(${mousePos.x * -0.5}px, ${mousePos.y * -0.5}px)` 
+           }}
+        >
+           <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-[#0a0a12] to-[#050508] z-0"></div>
+           
+           {heroImage && !imageError && (
+             <div className="absolute inset-0 animate-ken-burns z-10">
+                 <img 
+                   src={heroImage} 
+                   className="w-full h-full object-cover opacity-60 mix-blend-screen transition-opacity duration-1000" 
+                   alt="Atmosphere"
+                   onError={() => setImageError(true)}
+                 />
+                 <div className="absolute inset-0 bg-black/40"></div>
+             </div>
+           )}
+           
+           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#050508]/40 to-[#050508] z-20"></div>
+           <div className="absolute bottom-0 left-0 w-full h-64 bg-gradient-to-t from-[#050508] via-[#050508]/90 to-transparent z-30"></div>
+        </div>
+
+        <div className="absolute inset-0 z-1 pointer-events-none">
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,243,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,243,255,0.03)_1px,transparent_1px)] bg-[size:100px_100px] [transform:perspective(1000px)_rotateX(60deg)_translateY(0px)_scale(1.5)] opacity-20"></div>
+            
+            <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-neon-purple/10 blur-[150px] rounded-full mix-blend-screen animate-pulse-slow"></div>
+            <div className="absolute top-[30%] -right-[10%] w-[50%] h-[50%] bg-neon-blue/10 blur-[150px] rounded-full mix-blend-screen animate-pulse-slow delay-1000"></div>
+        </div>
+      </div>
+
+      <div className="relative z-50 flex justify-between items-center p-4 sm:p-6 border-b border-white/5 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm">
+        <div className="flex items-center gap-4">
+          <div className="relative group">
+            <div className="absolute inset-0 bg-neon-blue blur-lg opacity-20 group-hover:opacity-40 transition-opacity"></div>
+            <div className="relative p-2 bg-black/40 border border-white/10 rounded-lg backdrop-blur-md">
+               <Activity className="w-6 h-6 text-neon-blue" />
+            </div>
+          </div>
+          <div className="flex flex-col">
+            <h1 className="font-display font-black text-xl sm:text-2xl tracking-wider uppercase leading-none">
+              <span className="text-white drop-shadow-md">NEURO</span>
+              <span className="text-neon-blue text-glow ml-1">TRIVIA</span>
+            </h1>
+          </div>
+        </div>
+
+        {showHost && (
+             <div className="hidden sm:flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/40 border border-white/10 backdrop-blur-md">
+                <div className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                    <span className="w-1 h-1 rounded-full bg-green-500/50"></span>
+                </div>
+                <span className="text-[10px] font-display font-bold text-white/60 tracking-widest">SISTĒMA AKTĪVA</span>
+             </div>
+        )}
+      </div>
+
+      <main className="relative z-10 flex flex-col items-center min-h-[calc(100dvh-100px)] px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+        {children}
+      </main>
+      
+      <div className="pointer-events-none fixed inset-0 z-50 bg-[linear-gradient(rgba(18,16,20,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] opacity-[0.03]"></div>
+    </div>
+  );
+};
+File: src/services/gemini.ts
+code
+TypeScript
+import { GoogleGenAI, Type } from "@google/genai";
+import { Question, QuestionType, ThemeAssets } from "../types";
+
+const API_KEY = process.env.API_KEY || '';
+const ai = new GoogleGenAI({ apiKey: API_KEY });
+
+const NEURAL_DATABASE: Omit<Question, 'audioBuffer'>[] = [
+  // TECH & AI
+  {
+    id: 't1',
+    type: QuestionType.TEXT,
+    text: "Ko datoru arhitektūrā nozīmē saīsinājums 'GPU'?",
+    options: ["Vispārējais procesors (General Processing Unit)", "Grafiskais procesors (Graphics Processing Unit)", "Globālās pozicionēšanas bloks", "Grafiskās veiktspējas utilīta"],
+    correctAnswerIndex: 1,
+    visualPrompt: "gpu",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1591405351990-4726e331f141?q=80&w=1920&auto=format&fit=crop",
+    explanation: "GPU nozīmē Grafiskais Procesors (Graphics Processing Unit), kas ir specializēta elektroniska shēma, kas paredzēta attēlu veidošanas paātrināšanai."
+  },
+  {
+    id: 't2',
+    type: QuestionType.TEXT,
+    text: "Kura programmēšanas valoda ir pazīstama kā 'visu valodu māte'?",
+    options: ["C", "Assembly", "ALGOL", "Fortran"],
+    correctAnswerIndex: 2,
+    visualPrompt: "code",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1920&auto=format&fit=crop",
+    explanation: "ALGOL (Algorithmic Language) bieži dēvē par visu valodu māti, jo tā spēcīgi ietekmēja C, C++, Java un Pascal."
+  },
+  // SCIENCE & SPACE
+  {
+    id: 's1',
+    type: QuestionType.TEXT,
+    text: "Kas ir melnā cauruma notikumu horizonts?",
+    options: ["Centrālā singularitāte", "Neatgriešanās punkts", "Akrecijas disks", "Magnētiskā lauka līnija"],
+    correctAnswerIndex: 1,
+    visualPrompt: "black hole",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1920&auto=format&fit=crop",
+    explanation: "Notikumu horizonts ir robeža ap melno caurumu, aiz kuras gaisma vai cits starojums vairs nevar izkļūt."
+  },
+  {
+    id: 's2',
+    type: QuestionType.TEXT,
+    text: "Kurai cēlgāzei atomskaitlis ir 10 un simbols 'Ne'?",
+    options: ["Slāpeklis", "Neons", "Niķelis", "Nobelijs"],
+    correctAnswerIndex: 1,
+    visualPrompt: "neon",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=1920&auto=format&fit=crop",
+    explanation: "Neons ir ķīmiskais elements ar simbolu Ne un atomskaitli 10. Tā ir cēlgāze."
+  },
+  // HISTORY & CULTURE
+  {
+    id: 'h1',
+    type: QuestionType.TEXT,
+    text: "Kuras civilizācijas senais analogais dators ir 'Antikiteras mehānisms'?",
+    options: ["Romiešu", "Ēģiptiešu", "Grieķu", "Maiju"],
+    correctAnswerIndex: 2,
+    visualPrompt: "ancient gear",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1599739291060-4578e77dac5d?q=80&w=1920&auto=format&fit=crop",
+    explanation: "Antikiteras mehānisms ir sens grieķu ar roku darbināms modelis, kas tiek uzskatīts par vecāko analogā datora piemēru."
+  },
+  {
+    id: 'h2',
+    type: QuestionType.TEXT,
+    text: "Kiberpanka (Cyberpunk) žanrā, kas raksturo sabiedrību?",
+    options: ["Augstā tehnoloģija, augsta dzīve", "Zema tehnoloģija, zema dzīve", "Augstā tehnoloģija, zema dzīve", "Saules enerģija un daba"],
+    correctAnswerIndex: 2,
+    visualPrompt: "cyberpunk city",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1605806616949-1e87b487bc2a?q=80&w=1920&auto=format&fit=crop",
+    explanation: "'High tech, low life' (Augstā tehnoloģija, zema dzīve) ir kiberpanka žanra definējošā iezīme."
+  },
+   // GENERAL
+  {
+    id: 'g1',
+    type: QuestionType.TEXT,
+    text: "Kāds ir gaismas ātrums vakuumā?",
+    options: ["299,792 km/s", "300,000 km/s", "150,000 km/s", "1,080,000 km/h"],
+    correctAnswerIndex: 0,
+    visualPrompt: "light speed",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1464802686167-b939a6910659?q=80&w=1920&auto=format&fit=crop",
+    explanation: "Gaismas ātrums vakuumā ir precīzi 299,792,458 metri sekundē."
+  },
+  {
+    id: 'g2',
+    type: QuestionType.TEXT,
+    text: "Kura šaha figūra var pārvietoties pa diagonāli jebkurā lauciņu skaitā?",
+    options: ["Tornis", "Zirgs", "Laidnis", "Karalis"],
+    correctAnswerIndex: 2,
+    visualPrompt: "chess",
+    visualHeaderUrl: "https://images.unsplash.com/photo-1586165368502-1bad197a6461?q=80&w=1920&auto=format&fit=crop",
+    explanation: "Laidnis pārvietojas pa diagonāli jebkurā lauciņu skaitā uz priekšu vai atpakaļ."
+  }
+];
+
+const cleanJSON = (text: string): string => {
+  try {
+    let clean = text.replace(/```json/g, '').replace(/```/g, '');
+    const firstBrace = clean.indexOf('{');
+    const lastBrace = clean.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace >= 0) {
+      clean = clean.substring(firstBrace, lastBrace + 1);
+    }
+    return clean.trim();
+  } catch (e) {
+    return "{}";
+  }
+};
+
+export const generateImage = async (prompt: string): Promise<string> => {
+    const safePrompt = prompt.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 100); 
+    const enhancedPrompt = `${safePrompt} cinematic 8k detailed`;
+    const encoded = encodeURIComponent(enhancedPrompt);
+    const seed = Math.floor(Math.random() * 99999);
+    return `https://image.pollinations.ai/prompt/${encoded}?width=1280&height=720&nologo=true&seed=${seed}&model=flux`;
+};
+
+export const generateCompleteQuestion = async (
+  roundNumber: number, 
+  topic: string,
+  ttsHost: TTSHost | null
+): Promise<Question> => {
+  const questionData = await generateTriviaData(topic || `general knowledge, difficulty level ${roundNumber}`);
+  let headerUrl = questionData.visualHeaderUrl;
+  
+  if (!headerUrl) {
+     headerUrl = await generateImage(questionData.visualPrompt);
+  }
+  
+  let optionImages: string[] | undefined = undefined;
+  if (questionData.type === QuestionType.IMAGE_OPTIONS) {
+    const promises = questionData.options.map(opt => 
+       generateImage(`icon of ${opt} black background`)
+    );
+    optionImages = await Promise.all(promises);
+  }
+
+  return {
+    ...questionData,
+    visualHeaderUrl: headerUrl,
+    optionImages: optionImages,
+    audioBuffer: null 
+  };
+};
+
+export const generateTriviaData = async (topic: string = 'general knowledge'): Promise<Omit<Question, 'audioBuffer'>> => {
+  const useGemini = !!API_KEY;
+
+  if (useGemini) {
+      try {
+        const model = "gemini-2.5-flash"; 
+        const result = await ai.models.generateContent({
+          model,
+          contents: `Generate a challenging trivia question about ${topic} in Latvian language (Latviešu valoda). visualPrompt should be English description.`,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                questionText: { type: Type.STRING },
+                options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                correctIndex: { type: Type.INTEGER },
+                explanation: { type: Type.STRING },
+                visualPrompt: { type: Type.STRING },
+                type: { type: Type.STRING, enum: ["TEXT", "IMAGE_OPTIONS"] }
+                },
+                required: ["questionText", "options", "correctIndex", "explanation", "visualPrompt"],
+            },
+          }
+        });
+        const data = JSON.parse(cleanJSON(result.text || '{}'));
+        return {
+          id: crypto.randomUUID(),
+          type: data.type === "IMAGE_OPTIONS" ? QuestionType.IMAGE_OPTIONS : QuestionType.TEXT,
+          text: data.questionText,
+          options: data.options,
+          correctAnswerIndex: data.correctIndex,
+          explanation: data.explanation,
+          visualPrompt: data.visualPrompt,
+        };
+      } catch (e) {
+        console.warn("Gemini unavailable, switching to Neural DB");
+      }
+  }
+
+  const randomQ = NEURAL_DATABASE[Math.floor(Math.random() * NEURAL_DATABASE.length)];
+  return {
+      ...randomQ,
+      id: crypto.randomUUID(), 
+  };
+};
+
+export const generateThemeAssets = async (): Promise<ThemeAssets> => {
+  const textureUrl = "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1000&auto=format&fit=crop";
+  const avatarUrl = "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=500&auto=format&fit=crop";
+
+  return {
+    cardTexture: textureUrl,
+    hostAvatar: avatarUrl
+  };
+};
+
+export class TTSHost {
+  private onVisualizerData: (data: number) => void;
+  private voices: SpeechSynthesisVoice[] = [];
+  private visualizerInterval: any = null;
+  private hasInitialized: boolean = false;
+
+  constructor(onVisualizerData: (data: number) => void) {
+    this.onVisualizerData = onVisualizerData;
+  }
+
+  private async loadVoices(): Promise<void> {
+    return new Promise((resolve) => {
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length > 0) {
+            this.voices = voices;
+            resolve();
+        } else {
+            window.speechSynthesis.onvoiceschanged = () => {
+                this.voices = window.speechSynthesis.getVoices();
+                resolve();
+            };
+            setTimeout(() => {
+                this.voices = window.speechSynthesis.getVoices();
+                resolve();
+            }, 1000);
+        }
+    });
+  }
+
+  async unlock() {
+    const silent = new SpeechSynthesisUtterance('');
+    silent.volume = 0;
+    window.speechSynthesis.speak(silent);
+
+    await this.loadVoices();
+    this.hasInitialized = true;
+    
+    this.speak("Audio sistēmas aktivizētas.", true);
+  }
+
+  stop() {
+    window.speechSynthesis.cancel();
+    if (this.visualizerInterval) clearInterval(this.visualizerInterval);
+    this.onVisualizerData(0);
+  }
+
+  speak(text: string, force: boolean = false) {
+    if (!this.hasInitialized && !force) return;
+
+    this.stop();
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    const preferredVoice = this.voices.find(v => v.lang.includes('lv') || v.lang.includes('Latvian'));
+    const englishVoice = this.voices.find(v => v.name.includes('Zira') || v.name.includes('Google US English') || v.lang === 'en-US');
+    
+    if (preferredVoice) {
+        utterance.voice = preferredVoice;
+    } else if (englishVoice) {
+        utterance.voice = englishVoice;
+    }
+
+    utterance.rate = 1.0; 
+    utterance.pitch = 1.0; 
+    utterance.volume = 1.0;
+
+    utterance.onstart = () => {
+      if (this.visualizerInterval) clearInterval(this.visualizerInterval);
+      this.visualizerInterval = setInterval(() => {
+        const time = Date.now() / 100;
+        const base = Math.random() * 0.3;
+        const wave = Math.sin(time * 10) * 0.4 + 0.5;
+        this.onVisualizerData(base + wave * 0.4); 
+      }, 50);
+    };
+
+    utterance.onend = () => {
+      this.stop();
+    };
+
+    utterance.onerror = (e) => {
+        console.warn("TTS Error", e);
+        this.stop();
+    }
+
+    window.speechSynthesis.speak(utterance);
+  }
+}
+File: src/App.tsx
+code
+Tsx
+import React, { useState, useEffect, useRef } from 'react';
+import confetti from 'canvas-confetti';
+import { 
+  Play, Trophy, Timer, ArrowRight, MapPin, Image as ImageIcon,
+  CheckCircle, XCircle, Loader2, Volume2, VolumeX, Sparkles, Cpu, Zap, Radio, CloudDownload, Hexagon, Box, Swords,
+  Mic, Activity, Aperture, Skull, Clock, Globe, ArrowLeft, Star
+} from 'lucide-react';
+
+import { Layout } from './components/Layout';
+import { Visualizer } from './components/Visualizer';
+import { TTSHost, generateCompleteQuestion, generateImage, generateThemeAssets } from './services/gemini';
+import { ScreenState, Player, Question, QuestionType, ThemeAssets, GameMode } from './types';
+
+const MAX_ROUNDS = 5;
+
+const MOCK_LEADERBOARD = [
+  { rank: 1, name: "Neon_Drifter", score: 98500, avatar: "👾" },
+  { rank: 2, name: "Cyber_Oracle", score: 85200, avatar: "🔮" },
+  { rank: 3, name: "Glitch_Hunter", score: 76400, avatar: "⚡" },
+  { rank: 4, name: "Data_Wraith", score: 62100, avatar: "💀" },
+  { rank: 5, name: "Void_Walker", score: 54300, avatar: "🌌" },
+];
+
+interface LoadingViewProps {
+  roundNumber?: number;
+  progress: number;
+}
+
+const LoadingView: React.FC<LoadingViewProps> = ({ roundNumber, progress }) => {
+  const [loadingText, setLoadingText] = useState("INICIALIZĀCIJA");
+
+  useEffect(() => {
+    if (progress < 30) setLoadingText("VEIDO SAVIENOJUMU");
+    else if (progress < 60) setLoadingText("ĢENERĒ DATUS");
+    else if (progress < 90) setLoadingText("NEIRĀLĀ SINHRONIZĀCIJA");
+    else setLoadingText("SISTĒMA GATAVA");
+  }, [progress]);
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-[#050508] flex flex-col items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-neon-blue/10 via-[#050508] to-[#050508]"></div>
+        <div className="absolute inset-0 z-0 bg-[linear-gradient(rgba(188,19,254,0.05)_2px,transparent_2px),linear-gradient(90deg,rgba(188,19,254,0.05)_2px,transparent_2px)] bg-[size:100px_100px] [transform:perspective(500px)_rotateX(60deg)] animate-grid-flow opacity-60"></div>
+        
+        <div className="relative z-10 mb-8 flex items-center justify-center">
+            <div className="absolute w-[80vw] h-[80vw] max-w-[400px] max-h-[400px] border border-neon-blue/20 rounded-full animate-spin-slow"></div>
+            <div className="absolute w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] border border-dashed border-neon-purple/30 rounded-full animate-spin-reverse"></div>
+            
+            <div className="relative w-[60vw] h-[60vw] max-w-[300px] max-h-[300px] flex items-center justify-center bg-black/50 backdrop-blur-md rounded-full border border-white/10 shadow-[0_0_50px_rgba(0,243,255,0.2)]">
+                <div className="text-center animate-zoom-in px-4">
+                    {roundNumber ? (
+                        <>
+                            <div className="text-xs sm:text-sm font-tech tracking-[0.5em] text-neon-purple mb-2">NĀKAMAIS</div>
+                            <div className="text-4xl sm:text-6xl font-display font-black text-white italic tracking-tighter drop-shadow-[0_0_15px_white]">
+                                RAUNDS <span className="text-neon-blue">{roundNumber}</span>
+                            </div>
+                        </>
+                    ) : (
+                       <div className="text-2xl sm:text-4xl font-display font-bold text-white tracking-widest animate-pulse">
+                           SISTĒMAS STARTS
+                       </div>
+                    )}
+                </div>
+            </div>
+        </div>
+
+        <div className="relative z-10 h-24 flex flex-col items-center justify-center w-full overflow-hidden">
+             <div className="text-[15vw] sm:text-8xl font-display font-black text-white/5 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap select-none pointer-events-none">
+                 NEURO TRIVIA
+             </div>
+             <div className="text-xl sm:text-2xl font-tech text-neon-blue tracking-[0.5em] sm:tracking-[1em] font-bold bg-black/40 px-6 py-2 rounded border border-neon-blue/30 backdrop-blur-sm z-10 min-w-[300px] text-center">
+                 {loadingText}
+             </div>
+        </div>
+        
+        <div className="absolute bottom-8 w-full max-w-sm sm:max-w-xl px-8">
+            <div className="flex justify-between text-[10px] sm:text-xs font-tech text-white/40 mb-2 uppercase">
+                <span>Ielādē...</span>
+                <span>{Math.round(progress)}%</span>
+            </div>
+            <div className="h-1 w-full bg-slate-800 relative overflow-hidden rounded-full">
+                <div 
+                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-neon-blue to-neon-purple transition-all duration-300 ease-out"
+                  style={{ width: `${progress}%` }}
+                >
+                  <div className="absolute inset-0 bg-white/30 animate-[shimmer_1s_infinite]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+  );
+};
+
+
+const App: React.FC = () => {
+  const [screen, setScreen] = useState<ScreenState>(ScreenState.HOME);
+  const [players, setPlayers] = useState<Player[]>([{ id: '1', name: 'Jūs', score: 0, avatar: '👤' }]);
+  
+  const [gameMode, setGameMode] = useState<GameMode>(GameMode.CLASSIC);
+  const [themeTopic, setThemeTopic] = useState<string>("General Knowledge");
+
+  const [currentRound, setCurrentRound] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  
+  const [questionBuffer, setQuestionBuffer] = useState<Question[]>([]);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const questionBufferRef = useRef<Question[]>([]); 
+  
+  const [themeAssets, setThemeAssets] = useState<ThemeAssets>({});
+  
+  const [timeLeft, setTimeLeft] = useState(20);
+  const [isGameActive, setIsGameActive] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [isAnswerRevealed, setIsAnswerRevealed] = useState(false);
+  
+  const [loadingNext, setLoadingNext] = useState(false);
+  const [targetRoundDisplay, setTargetRoundDisplay] = useState<number | undefined>(undefined);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+
+  const [hostMuted, setHostMuted] = useState(false);
+  const [hostAmplitude, setHostAmplitude] = useState(0);
+  const [hostReaction, setHostReaction] = useState<'neutral' | 'success' | 'error'>('neutral');
+  const ttsHostRef = useRef<TTSHost | null>(null);
+
+  useEffect(() => {
+    ttsHostRef.current = new TTSHost((amp) => setHostAmplitude(amp));
+  }, []);
+
+  const getTimerDuration = () => {
+      return gameMode === GameMode.SPEED ? 10 : 20;
+  };
+
+  const simulateLoading = (start: number, end: number, durationMs: number) => {
+     const startTime = Date.now();
+     const interval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const current = start + (end - start) * progress;
+        setLoadingProgress(current);
+        if (progress >= 1) clearInterval(interval);
+     }, 50);
+     return interval;
+  };
+
+  const hostSpeak = (text: string) => {
+    if (hostMuted) return;
+    ttsHostRef.current?.speak(text);
+  };
+
+  const addToBuffer = async (roundToGen: number) => {
+    if (isBuffering || roundToGen > MAX_ROUNDS) return;
+    
+    try {
+        setIsBuffering(true);
+        const q = await generateCompleteQuestion(roundToGen, themeTopic, ttsHostRef.current);
+        questionBufferRef.current = [...questionBufferRef.current, q];
+        setQuestionBuffer(prev => [...prev, q]);
+        setIsBuffering(false);
+    } catch (e) {
+        console.error("Buffering failed", e);
+        setIsBuffering(false);
+    }
+  };
+
+  const initializeGame = async (mode: GameMode, topic: string = "General Knowledge") => {
+    setGameMode(mode);
+    setThemeTopic(topic);
+
+    if (ttsHostRef.current) {
+        await ttsHostRef.current.unlock();
+    }
+    
+    setScreen(ScreenState.LOBBY);
+    
+    if (!themeAssets.cardTexture) {
+        generateThemeAssets().then(assets => setThemeAssets(assets));
+    }
+    
+    questionBufferRef.current = [];
+    setQuestionBuffer([]);
+
+    setTimeout(() => {
+        let intro = "Laipni lūgti Neuro Trivia.";
+        if (mode === GameMode.SURVIVAL) intro += " Izdzīvošanas režīms. Viena kļūda un spēle beidzas.";
+        else if (mode === GameMode.SPEED) intro += " Ātruma režīms. Domājiet ātri.";
+        else if (mode === GameMode.THEMED) intro += ` Tēma: ${topic}.`;
+        
+        hostSpeak(`${intro} Sistēma tiešsaistē.`);
+    }, 1500);
+  };
+
+  const handleStartMatch = async () => {
+    setCurrentRound(1);
+    setTargetRoundDisplay(1);
+    setLoadingNext(true);
+    setLoadingProgress(0);
+
+    const timer = simulateLoading(0, 90, 3000);
+    
+    const q1 = await generateCompleteQuestion(1, themeTopic, ttsHostRef.current);
+    
+    clearInterval(timer);
+    setLoadingProgress(100);
+
+    setTimeout(() => {
+       startRoundWithQuestion(q1);
+       addToBuffer(2);
+    }, 500);
+  };
+
+  const startRoundWithQuestion = (q: Question) => {
+    setLoadingNext(false);
+    if (screen !== ScreenState.GAME) setScreen(ScreenState.GAME);
+    
+    setCurrentQuestion(q);
+    setTimeLeft(getTimerDuration());
+    setSelectedAnswer(null);
+    setIsAnswerRevealed(false);
+    setIsGameActive(true);
+    setHostReaction('neutral');
+
+    setTimeout(() => {
+        hostSpeak(`${currentRound}. jautājums. ${q.text}`);
+    }, 500);
+  };
+
+  const nextRound = async () => {
+    const nextRoundNum = currentRound + 1;
+    setCurrentRound(nextRoundNum);
+
+    const nextQ = questionBufferRef.current.shift();
+    if (nextQ) {
+        setQuestionBuffer(prev => prev.slice(1));
+        startRoundWithQuestion(nextQ);
+        addToBuffer(nextRoundNum + 1);
+    } else {
+        setTargetRoundDisplay(nextRoundNum);
+        setLoadingNext(true);
+        setLoadingProgress(0);
+        const timer = simulateLoading(0, 90, 3000);
+
+        const q = await generateCompleteQuestion(nextRoundNum, themeTopic, ttsHostRef.current);
+        
+        clearInterval(timer);
+        setLoadingProgress(100);
+        setTimeout(() => {
+            startRoundWithQuestion(q);
+            addToBuffer(nextRoundNum + 1);
+        }, 500);
+    }
+  };
+
+
+  const handleAnswer = (index: number) => {
+    if (!isGameActive || isAnswerRevealed) return;
+    setSelectedAnswer(index);
+  };
+
+  useEffect(() => {
+    if (!isGameActive) return;
+    if (timeLeft > 0) {
+      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+      return () => clearTimeout(timer);
+    } else {
+      handleRoundEnd();
+    }
+  }, [timeLeft, isGameActive]);
+
+  const handleRoundEnd = async () => {
+    setIsGameActive(false);
+    setIsAnswerRevealed(true);
+
+    const isCorrect = currentQuestion && selectedAnswer === currentQuestion.correctAnswerIndex;
+
+    if (isCorrect) {
+      setHostReaction('success');
+      
+      const timeBonus = timeLeft * (gameMode === GameMode.SPEED ? 100 : 50);
+      const baseScore = 1000;
+      
+      setPlayers(prev => prev.map(p => 
+        p.id === '1' ? { ...p, score: p.score + baseScore + timeBonus } : p
+      ));
+
+      const successPhrases = ["Pareizi.", "Lieliski.", "Precīzi.", "Atbilde pieņemta."];
+      const phrase = successPhrases[Math.floor(Math.random() * successPhrases.length)];
+      hostSpeak(phrase);
+      confetti({ particleCount: 30, spread: 60, origin: { y: 0.8 }, colors: ['#0aff0a'] });
+
+      setTimeout(() => {
+        if (currentRound < MAX_ROUNDS) {
+          nextRound();
+        } else {
+          finishGame();
+        }
+      }, 4000);
+
+    } else {
+      setHostReaction('error');
+      
+      const errorPhrases = ["Nepareizi.", "Kļūda.", "Diemžēl nē."];
+      const phrase = errorPhrases[Math.floor(Math.random() * errorPhrases.length)];
+      const correctText = currentQuestion?.options[currentQuestion.correctAnswerIndex];
+      
+      if (gameMode === GameMode.SURVIVAL) {
+          hostSpeak(`${phrase} Pareizā atbilde ir ${correctText}. Izdzīvošanas režīms pārtraukts.`);
+          setTimeout(() => finishGame(), 4000);
+      } else {
+          hostSpeak(`${phrase} Pareizā atbilde ir ${correctText}.`);
+          setTimeout(() => {
+            if (currentRound < MAX_ROUNDS) nextRound();
+            else finishGame();
+          }, 4000);
+      }
+    }
+  };
+
+  const finishGame = () => {
+    setScreen(ScreenState.RESULTS);
+    setHostReaction('success');
+    hostSpeak("Spēle pabeigta. Aprēķina rezultātus.");
+    
+    const duration = 3000;
+    const end = Date.now() + duration;
+    (function frame() {
+      confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#00f3ff', '#bc13fe'] });
+      confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#00f3ff', '#bc13fe'] });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+  };
+
+  const renderHome = () => (
+    <div className="flex flex-col items-center justify-center max-w-6xl w-full text-center relative z-20 mt-10">
+      <div className="space-y-4 animate-float mb-12">
+        <h2 className="text-6xl md:text-8xl font-display font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-500 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+          NEURO <br/>
+          <span className="text-neon-blue text-glow">TRIVIA</span>
+        </h2>
+        <p className="text-cyan-200/60 font-tech text-xl tracking-widest uppercase">
+          Izvēlieties Simulācijas Protokolu
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full px-4">
+          
+          <button 
+             onClick={() => initializeGame(GameMode.CLASSIC)}
+             className="group relative p-6 bg-black/40 border border-white/10 hover:border-neon-blue rounded-xl transition-all hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(0,243,255,0.3)] overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-neon-blue/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+             <Trophy className="w-12 h-12 text-neon-blue mb-4 mx-auto" />
+             <h3 className="text-2xl font-display font-bold text-white mb-2">KLASIKA</h3>
+             <p className="text-xs text-white/50 font-tech">Standarta Protokols. 20s Laiks. 5 Raundi.</p>
+          </button>
+
+          <button 
+             onClick={() => initializeGame(GameMode.SPEED)}
+             className="group relative p-6 bg-black/40 border border-white/10 hover:border-neon-purple rounded-xl transition-all hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(188,19,254,0.3)] overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-neon-purple/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+             <Clock className="w-12 h-12 text-neon-purple mb-4 mx-auto" />
+             <h3 className="text-2xl font-display font-bold text-white mb-2">ĀTRUMA SPĒLE</h3>
+             <p className="text-xs text-white/50 font-tech">Augsts Ātrums. 10s Laiks. 2x Punkti.</p>
+          </button>
+
+          <button 
+             onClick={() => initializeGame(GameMode.SURVIVAL)}
+             className="group relative p-6 bg-black/40 border border-white/10 hover:border-neon-pink rounded-xl transition-all hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(255,0,85,0.3)] overflow-hidden"
+          >
+             <div className="absolute inset-0 bg-neon-pink/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+             <Skull className="w-12 h-12 text-neon-pink mb-4 mx-auto" />
+             <h3 className="text-2xl font-display font-bold text-white mb-2">IZDZĪVOŠANA</h3>
+             <p className="text-xs text-white/50 font-tech">Nav kļūdu. Viena kļūda = Eliminācija.</p>
+          </button>
+
+           <div className="relative group">
+              <button 
+                onClick={() => initializeGame(GameMode.THEMED, "Latvian Culture & History")}
+                className="w-full h-full relative p-6 bg-black/40 border border-white/10 hover:border-neon-green rounded-xl transition-all hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(10,255,10,0.3)] overflow-hidden flex flex-col items-center"
+              >
+                <div className="absolute inset-0 bg-neon-green/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <Globe className="w-12 h-12 text-neon-green mb-4 mx-auto" />
+                <h3 className="text-2xl font-display font-bold text-white mb-2">TEMATISKS</h3>
+                <p className="text-xs text-white/50 font-tech">Specifiskas Tēmas. Vēsture & Kultūra.</p>
+              </button>
+           </div>
+      </div>
+
+      <button 
+        onClick={() => setScreen(ScreenState.LEADERBOARD)}
+        className="mt-12 px-8 py-3 rounded-full border border-white/20 hover:bg-white/10 text-white font-tech tracking-widest uppercase flex items-center gap-2 transition-all"
+      >
+         <Star className="w-4 h-4 text-yellow-400" /> Rezultātu Tabula
+      </button>
+    </div>
+  );
+
+  const renderLeaderboard = () => (
+    <div className="flex flex-col items-center w-full max-w-4xl relative z-20 mt-10 px-4">
+        <div className="flex items-center w-full mb-8">
+            <button onClick={() => setScreen(ScreenState.HOME)} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+                <ArrowLeft className="w-8 h-8 text-white" />
+            </button>
+            <h2 className="text-4xl font-display font-black text-white ml-8 tracking-wider">GLOBĀLAIS REITINGS</h2>
+        </div>
+
+        <div className="w-full glass-panel rounded-2xl overflow-hidden border border-white/10">
+            <div className="grid grid-cols-12 bg-white/5 p-4 text-xs font-tech text-white/50 uppercase tracking-widest border-b border-white/10">
+                <div className="col-span-2 text-center">Vieta</div>
+                <div className="col-span-6">Aģents</div>
+                <div className="col-span-4 text-right">Punkti</div>
+            </div>
+
+            {MOCK_LEADERBOARD.map((entry, idx) => (
+                <div key={idx} className="grid grid-cols-12 p-6 items-center border-b border-white/5 hover:bg-white/5 transition-colors group">
+                    <div className="col-span-2 text-center font-display text-xl text-white/50 group-hover:text-neon-blue">
+                        {idx === 0 ? <Trophy className="w-6 h-6 text-yellow-400 mx-auto" /> : `#${entry.rank}`}
+                    </div>
+                    <div className="col-span-6 flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-xl border border-white/10">
+                            {entry.avatar}
+                        </div>
+                        <span className="font-bold text-lg text-white group-hover:text-neon-blue transition-colors">{entry.name}</span>
+                    </div>
+                    <div className="col-span-4 text-right font-display text-xl text-neon-purple text-glow-purple">
+                        {entry.score.toLocaleString()}
+                    </div>
+                </div>
+            ))}
+            
+            <div className="grid grid-cols-12 p-6 items-center bg-neon-blue/10 border-t border-neon-blue/30">
+                 <div className="col-span-2 text-center font-display text-xl text-white">#99</div>
+                 <div className="col-span-6 flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-neon-blue/20 flex items-center justify-center text-xl border border-neon-blue">
+                            {players[0].avatar}
+                        </div>
+                        <span className="font-bold text-lg text-white">JŪS</span>
+                 </div>
+                 <div className="col-span-4 text-right font-display text-xl text-white">
+                        {players[0].score.toLocaleString()}
+                 </div>
+            </div>
+        </div>
+    </div>
+  );
+
+  const renderLobby = () => (
+    <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-8 relative z-20 mt-10">
+      <div className="md:col-span-2 space-y-6">
+        <div className="flex items-center justify-between">
+            <h3 className="text-3xl font-display text-white border-l-4 border-neon-purple pl-4">VESTIBILS</h3>
+            <span className="px-3 py-1 bg-white/10 rounded text-xs font-tech uppercase tracking-wider text-neon-blue border border-neon-blue/30">
+                Režīms: {gameMode}
+            </span>
+        </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {players.map(p => (
+            <div key={p.id} className="glass-panel p-4 rounded-xl flex items-center gap-4 border border-white/5 hover:border-neon-purple/50 transition-colors relative overflow-hidden group">
+               {themeAssets.cardTexture && (
+                  <img src={themeAssets.cardTexture} className="absolute inset-0 w-full h-full object-cover opacity-10 group-hover:opacity-20 transition-opacity" />
+               )}
+               <div className="relative z-10 w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-2xl">{p.avatar}</div>
+               <div className="relative z-10">
+                 <div className="font-tech text-xl font-bold text-white">{p.name}</div>
+                 <div className="text-xs text-green-400 uppercase tracking-wider">Gatavs</div>
+               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="glass-panel p-6 rounded-2xl border-t-4 border-neon-blue flex flex-col justify-between h-full min-h-[400px] relative overflow-hidden">
+        {themeAssets.cardTexture && (
+            <img src={themeAssets.cardTexture} className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay" />
+        )}
+        <div className="relative z-10 flex flex-col items-center justify-center h-full">
+           <div className="w-40 h-40 mb-6">
+             <Visualizer amplitude={hostAmplitude} imageUrl={themeAssets.hostAvatar} isActive={true} />
+           </div>
+           
+           <div className="text-center space-y-2 mb-8">
+            <h4 className="text-neon-blue font-display text-xl">AI VADĪTĀJS</h4>
+            <div className="flex items-center justify-center gap-2 text-white/50 text-sm font-tech">
+                <Radio className="w-4 h-4 animate-pulse text-red-500" /> TIEŠRAIDE
+            </div>
+            <button onClick={() => setHostMuted(!hostMuted)} className="p-2 rounded-full hover:bg-white/10 transition-colors">
+               {hostMuted ? <VolumeX className="text-white/50" /> : <Volume2 className="text-neon-blue" />}
+            </button>
+          </div>
+
+          <button 
+            onClick={handleStartMatch}
+            className="relative z-10 w-full py-4 bg-neon-purple hover:bg-neon-purple/80 text-white font-bold font-display uppercase tracking-widest transition-all rounded-lg flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(188,19,254,0.4)]"
+          >
+            Sākt Spēli <ArrowRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderGame = () => {
+    if (!currentQuestion) return null;
+
+    return (
+      <div className="w-full max-w-4xl flex flex-col items-center gap-8 relative z-20 pt-8">
+        
+        <div className="w-full grid grid-cols-12 items-center bg-black/40 backdrop-blur-xl border border-white/5 rounded-full px-2 py-2 sm:px-6 sm:py-3 relative z-10 shadow-2xl">
+           
+           <div className="col-span-3 sm:col-span-4 flex items-center gap-4 sm:gap-6 pl-2 sm:pl-0">
+              <div className="flex flex-col leading-tight">
+                 <span className="text-[8px] sm:text-[10px] text-white/40 uppercase font-tech tracking-wider">Raunds</span>
+                 <span className="text-sm sm:text-xl font-display font-bold text-white">{currentRound}<span className="text-white/30 text-xs sm:text-base">/{MAX_ROUNDS}</span></span>
+              </div>
+              <div className="h-4 sm:h-8 w-px bg-white/10 hidden sm:block"></div>
+              <div className="flex flex-col leading-tight">
+                 <span className="text-[8px] sm:text-[10px] text-white/40 uppercase font-tech tracking-wider">Punkti</span>
+                 <span className="text-sm sm:text-xl font-display font-bold text-neon-blue">{players[0].score}</span>
+              </div>
+           </div>
+
+           <div className="col-span-6 sm:col-span-4 flex justify-center">
+              <div className="relative group cursor-pointer" onClick={() => setHostMuted(!hostMuted)}>
+                 <div className={`absolute inset-0 blur-xl rounded-full opacity-0 transition-opacity duration-300 ${hostReaction === 'success' ? 'bg-neon-green/40 opacity-100' : hostReaction === 'error' ? 'bg-neon-pink/40 opacity-100' : 'bg-neon-blue/20 group-hover:opacity-40'}`}></div>
+                 
+                 <div className={`relative flex items-center gap-3 bg-black/60 border rounded-full pr-4 pl-1 py-1 shadow-lg transition-colors duration-300 ${hostReaction === 'success' ? 'border-neon-green/50' : hostReaction === 'error' ? 'border-neon-pink/50' : 'border-white/10'}`}>
+                    
+                    <div className="relative w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0">
+                        <Visualizer 
+                           amplitude={hostAmplitude} 
+                           imageUrl={themeAssets.hostAvatar} 
+                           isActive={!hostMuted}
+                           className="w-full h-full"
+                        />
+                    </div>
+
+                    <div className="flex flex-col">
+                        <span className={`text-[10px] font-display tracking-widest uppercase transition-colors ${hostReaction === 'success' ? 'text-neon-green' : hostReaction === 'error' ? 'text-neon-pink' : 'text-white/80'}`}>
+                           {hostReaction === 'success' ? 'VEIKSMĪGI' : hostReaction === 'error' ? 'KĻŪDA' : 'AI VADĪTĀJS'}
+                        </span>
+                        <div className="h-0.5 w-full bg-white/10 rounded-full mt-1 overflow-hidden">
+                           <div className={`h-full transition-all duration-100 ${hostReaction === 'success' ? 'bg-neon-green' : hostReaction === 'error' ? 'bg-neon-pink' : 'bg-neon-blue'}`} style={{ width: `${Math.min(100, hostAmplitude * 100)}%` }}></div>
+                        </div>
+                    </div>
+                 </div>
+              </div>
+           </div>
+
+           <div className="col-span-3 sm:col-span-4 flex justify-end pr-2 sm:pr-0">
+              <div className={`flex items-center gap-3 font-display font-bold text-xl sm:text-2xl ${timeLeft < 5 ? 'text-neon-pink animate-pulse' : 'text-white'}`}>
+                  <span className="hidden sm:inline text-[10px] font-tech text-white/40 uppercase tracking-wider mr-2">Laiks</span>
+                  <div className="relative w-10 h-10 sm:w-12 sm:h-12">
+                    <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                        <path className="text-white/10" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                        <path className={`${timeLeft < 5 ? 'text-neon-pink' : 'text-neon-blue'} transition-all duration-1000 linear`} strokeDasharray={`${(timeLeft / getTimerDuration()) * 100}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center text-sm sm:text-base">{timeLeft}</div>
+                  </div>
+              </div>
+           </div>
+        </div>
+
+        <div className="w-full flex flex-col gap-8 relative z-10 mt-4">
+              
+              <div className="min-h-[160px] flex items-center justify-center p-8 rounded-3xl bg-black/40 backdrop-blur-md border border-white/5 shadow-2xl relative overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.03] to-transparent group-hover:via-white/[0.05] transition-colors"></div>
+                
+                <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-neon-blue/20 rounded-tl-xl"></div>
+                <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-neon-purple/20 rounded-br-xl"></div>
+
+                <h2 className="relative z-10 text-2xl md:text-3xl lg:text-4xl font-display font-medium text-white leading-snug text-center drop-shadow-lg">
+                   {currentQuestion.text}
+                </h2>
+              </div>
+
+              <div className={`grid gap-4 ${currentQuestion.type === QuestionType.IMAGE_OPTIONS ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
+                 {currentQuestion.options.map((opt, idx) => {
+                   let stateStyle = "border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/30";
+
+                   if (isAnswerRevealed) {
+                     if (idx === currentQuestion.correctAnswerIndex) stateStyle = "border-neon-green bg-neon-green/10 text-white shadow-[0_0_20px_rgba(10,255,10,0.2)]";
+                     else if (idx === selectedAnswer) stateStyle = "border-neon-pink bg-neon-pink/10 text-white";
+                     else stateStyle = "opacity-40 border-transparent grayscale";
+                   } else if (selectedAnswer === idx) {
+                      stateStyle = "border-amber-400/50 bg-amber-400/10 text-white shadow-[0_0_20px_rgba(251,191,36,0.15)]";
+                   }
+
+                   return (
+                     <button
+                       key={idx}
+                       disabled={isAnswerRevealed || selectedAnswer !== null}
+                       onClick={() => handleAnswer(idx)}
+                       className={`relative rounded-2xl border-2 transition-all duration-300 group overflow-hidden ${stateStyle} ${currentQuestion.type === QuestionType.IMAGE_OPTIONS ? 'aspect-square p-2' : 'p-6 text-left'} ${selectedAnswer === null ? 'hover:-translate-y-1 hover:shadow-lg' : ''}`}
+                     >
+                       {!isAnswerRevealed && selectedAnswer === idx && (
+                          <div className="absolute inset-0 z-0 bg-gradient-to-r from-transparent via-amber-400/20 to-transparent w-[200%] animate-[shimmer_2s_infinite] pointer-events-none"></div>
+                       )}
+
+                       {selectedAnswer === null && (
+                           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 transform -translate-x-full group-hover:translate-x-full"></div>
+                       )}
+
+                       {currentQuestion.type === QuestionType.IMAGE_OPTIONS ? (
+                         currentQuestion.optionImages?.[idx] ? (
+                            <div className="absolute inset-0 z-0">
+                                <img src={currentQuestion.optionImages[idx]} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
+                            </div>
+                         ) : (
+                             <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
+                                 <Loader2 className="w-6 h-6 animate-spin text-white/20" />
+                             </div>
+                         )
+                       ) : null}
+
+                       <div className="relative z-10 flex items-center justify-between h-full">
+                         <div className="flex items-center gap-4">
+                             {currentQuestion.type !== QuestionType.IMAGE_OPTIONS && (
+                                 <div className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-tech transition-colors 
+                                    ${selectedAnswer === idx ? 'bg-amber-400 text-black border-amber-400 font-bold' : 
+                                      isAnswerRevealed && idx === currentQuestion.correctAnswerIndex ? 'bg-neon-green text-black border-neon-green' :
+                                      'border-white/20 text-white/50 group-hover:border-neon-blue/50 group-hover:text-neon-blue'
+                                    }`}>
+                                     {String.fromCharCode(65 + idx)}
+                                 </div>
+                             )}
+                             <span className={`font-sans text-lg tracking-wide ${currentQuestion.type === QuestionType.IMAGE_OPTIONS ? 'text-sm mt-auto w-full text-center bg-black/60 py-2 rounded backdrop-blur-md' : ''}`}>
+                               {opt}
+                             </span>
+                         </div>
+                         
+                         {isAnswerRevealed && idx === currentQuestion.correctAnswerIndex && <CheckCircle className="w-6 h-6 text-neon-green animate-zoom-in" />}
+                         {isAnswerRevealed && idx === selectedAnswer && idx !== currentQuestion.correctAnswerIndex && <XCircle className="w-6 h-6 text-neon-pink animate-zoom-in" />}
+                         
+                         {!isAnswerRevealed && selectedAnswer === idx && (
+                             <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />
+                         )}
+                       </div>
+                     </button>
+                   );
+                 })}
+              </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderResults = () => (
+    <div className="flex flex-col items-center gap-10 max-w-4xl w-full relative z-20 mt-10">
+      <h2 className="text-5xl font-display text-white mb-8 text-glow-purple">SPĒLE PABEIGTA</h2>
+      
+      <div className="flex items-end justify-center gap-4 h-96 w-full max-w-2xl">
+         <div className="w-1/2 bg-gradient-to-b from-neon-purple/20 to-slate-900 border-t-4 border-neon-purple h-full rounded-t-xl flex flex-col items-center justify-end p-4 relative shadow-[0_0_30px_rgba(188,19,254,0.3)] card-3d z-10 overflow-hidden">
+             {themeAssets.cardTexture && (
+                <img src={themeAssets.cardTexture} className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay" />
+             )}
+             <div className="absolute -top-16 text-center animate-float">
+               <Trophy className="w-12 h-12 text-yellow-400 mx-auto mb-2 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+               <div className="w-20 h-20 bg-gradient-to-br from-neon-blue to-neon-purple rounded-full flex items-center justify-center text-4xl border-4 border-white shadow-xl">{players[0].avatar}</div>
+               <div className="font-tech text-white font-bold mt-2 text-glow">{players[0].name}</div>
+            </div>
+            <div className="text-4xl font-display text-white">{players[0].score}</div>
+            <div className="text-sm font-tech text-neon-purple uppercase tracking-widest mb-4">Punkti</div>
+         </div>
+      </div>
+
+      <div className="flex gap-4">
+        <button onClick={() => { setPlayers(p => [{ ...p[0], score: 0 }]); setScreen(ScreenState.HOME); }} className="px-10 py-4 bg-transparent border border-white text-white font-display font-bold uppercase tracking-wider hover:bg-white/10 transition-colors">
+            Galvenā Izvēlne
+        </button>
+        <button onClick={() => { setPlayers(p => [{ ...p[0], score: 0 }]); initializeGame(gameMode, themeTopic); }} className="px-10 py-4 bg-white text-black font-display font-bold uppercase tracking-wider hover:bg-neon-blue transition-colors shadow-lg hover:shadow-neon-blue/50">
+            Spēlēt Atkal
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <Layout hostAmplitude={hostAmplitude} showHost={screen !== ScreenState.HOME} heroImage={screen === ScreenState.GAME && !loadingNext && currentQuestion?.visualHeaderUrl || undefined}>
+      {loadingNext && <LoadingView roundNumber={targetRoundDisplay} progress={loadingProgress} />}
+      {screen === ScreenState.HOME && renderHome()}
+      {screen === ScreenState.LEADERBOARD && renderLeaderboard()}
+      {screen === ScreenState.LOBBY && renderLobby()}
+      {screen === ScreenState.GAME && !loadingNext && renderGame()}
+      {screen === ScreenState.RESULTS && renderResults()}
+    </Layout>
+  );
+};
+
+export default App;
